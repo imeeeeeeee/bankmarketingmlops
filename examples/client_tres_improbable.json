@@ -1,0 +1,3 @@
+{"age": 38, "job": "blue-collar", "marital": "married", "education": "primary",
+ "default": "no", "balance": 0, "housing": "yes", "loan": "no", "contact": "unknown",
+ "day": 2, "month": "may", "campaign": 25, "pdays": -1, "previous": 0, "poutcome": "unknown"}

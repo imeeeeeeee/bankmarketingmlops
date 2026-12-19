@@ -1,0 +1,3 @@
+{"age": 28, "job": "management", "marital": "single", "education": "tertiary",
+ "default": "no", "balance": 1720, "housing": "no", "loan": "no", "contact": "cellular",
+ "day": 14, "month": "sep", "campaign": 1, "pdays": 91, "previous": 4, "poutcome": "success"}
