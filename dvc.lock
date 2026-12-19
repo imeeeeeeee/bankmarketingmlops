@@ -1,0 +1,140 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+    - path: data/raw/bank_marketing.csv
+      hash: md5
+      md5: 12106f781b869dfb0a26b7e3814e19ce
+      size: 4288548
+    - path: src/config.py
+      hash: md5
+      md5: 3b4e263feae627c5eb2e1628cda16b65
+      size: 1544
+    - path: src/prepare.py
+      hash: md5
+      md5: 9899a82b340f978014008bd4ae518d1e
+      size: 1083
+    params:
+      params.yaml:
+        data:
+          openml_name: bank-marketing
+          openml_version: 1
+          test_size: 0.2
+          random_state: 42
+          drop_columns:
+          - duration
+    outs:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: 1c3bac5651a8f682db5ef556bcb26d5a
+      size: 786865
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: ca4ac37c404a290c058558ce0efa44cd
+      size: 3148747
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: 2dd410d5a5187274af0040f88d8130b1
+      size: 18080
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: ce5f11a63d3693a93fca63c7a0fb28d2
+      size: 72314
+  train:
+    cmd: python src/train.py
+    deps:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: 1c3bac5651a8f682db5ef556bcb26d5a
+      size: 786865
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: ca4ac37c404a290c058558ce0efa44cd
+      size: 3148747
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: 2dd410d5a5187274af0040f88d8130b1
+      size: 18080
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: ce5f11a63d3693a93fca63c7a0fb28d2
+      size: 72314
+    - path: src/config.py
+      hash: md5
+      md5: 3b4e263feae627c5eb2e1628cda16b65
+      size: 1544
+    - path: src/train.py
+      hash: md5
+      md5: 3b481de94dd45ec36fd6a41ef400ec96
+      size: 4313
+    params:
+      params.yaml:
+        mlflow.experiment_name: bank_marketing_classification
+        mlflow.selection_metric: roc_auc
+        models:
+          logistic_regression:
+            C: 1.0
+            max_iter: 1000
+          random_forest:
+            n_estimators: 200
+            max_depth: 12
+            min_samples_leaf: 5
+          gradient_boosting:
+            n_estimators: 200
+            learning_rate: 0.1
+            max_depth: 3
+    outs:
+    - path: metrics/runs.json
+      hash: md5
+      md5: 08eff9da79af456d1ec57121aceba7ea
+      size: 853
+    - path: metrics/scores.json
+      hash: md5
+      md5: f14ff3f3c8e3d03ec7ea3ad7f6d81ac2
+      size: 202
+  register:
+    cmd: python src/register.py
+    deps:
+    - path: metrics/runs.json
+      hash: md5
+      md5: 08eff9da79af456d1ec57121aceba7ea
+      size: 853
+    - path: src/register.py
+      hash: md5
+      md5: d8bf61c06607f5962dbad366d3c08f17
+      size: 2043
+    params:
+      params.yaml:
+        mlflow.model_name: BankMarketingModel
+    outs:
+    - path: models/production_model
+      hash: md5
+      md5: 3dcf8de05800c087989496083ed461b0.dir
+      size: 286227
+      nfiles: 6
+  drift:
+    cmd: python drift.py
+    deps:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: 1c3bac5651a8f682db5ef556bcb26d5a
+      size: 786865
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: ca4ac37c404a290c058558ce0efa44cd
+      size: 3148747
+    - path: drift.py
+      hash: md5
+      md5: 673f42bc64b2fb119d2d60fa4b59620b
+      size: 2687
+    params:
+      params.yaml:
+        drift:
+          feature: balance
+          shift: 5000
+    outs:
+    - path: reports/drift_report.html
+      hash: md5
+      md5: 4fb297d893bd656eb03bc845c1ff7b3c
+      size: 4138075

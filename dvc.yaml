@@ -1,0 +1,55 @@
+stages:
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+      - src/prepare.py
+      - src/config.py
+      - data/raw/bank_marketing.csv
+    params:
+      - data
+    outs:
+      - data/processed/X_train.csv
+      - data/processed/X_test.csv
+      - data/processed/y_train.csv
+      - data/processed/y_test.csv
+
+  train:
+    cmd: python src/train.py
+    deps:
+      - src/train.py
+      - src/config.py
+      - data/processed/X_train.csv
+      - data/processed/X_test.csv
+      - data/processed/y_train.csv
+      - data/processed/y_test.csv
+    params:
+      - models
+      - mlflow.experiment_name
+      - mlflow.selection_metric
+    outs:
+      - metrics/runs.json:
+          cache: false
+    metrics:
+      - metrics/scores.json:
+          cache: false
+
+  register:
+    cmd: python src/register.py
+    deps:
+      - src/register.py
+      - metrics/runs.json
+    params:
+      - mlflow.model_name
+    outs:
+      - models/production_model
+
+  drift:
+    cmd: python drift.py
+    deps:
+      - drift.py
+      - data/processed/X_train.csv
+      - data/processed/X_test.csv
+    params:
+      - drift
+    outs:
+      - reports/drift_report.html
