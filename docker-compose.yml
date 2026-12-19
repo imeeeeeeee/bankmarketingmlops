@@ -1,0 +1,42 @@
+services:
+  # API FastAPI : /health, /predict, /metrics, /drift-report
+  api:
+    build: .
+    image: bank-marketing-api:latest
+    ports:
+      - '8000:8000'
+    volumes:
+      - ./mlruns:/app/mlruns
+      - ./reports:/app/reports
+    environment:
+      - MLFLOW_TRACKING_URI=file:///app/mlruns
+
+  # Evidently : génère reports/drift_compose.html (dérive simulée) puis s'arrête
+  evidently:
+    image: bank-marketing-api:latest
+    command: python drift.py drift_compose.html
+    depends_on:
+      - api
+    volumes:
+      - ./reports:/app/reports
+
+  # --- Outils de dev (profil "dev") ---
+  # docker compose run --rm dev dvc repro
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: bank-marketing-dev:latest
+    volumes:
+      - .:/app
+    profiles: ['dev']
+
+  # docker compose --profile dev up mlflow  -> http://localhost:5000
+  mlflow:
+    image: bank-marketing-dev:latest
+    command: mlflow ui --backend-store-uri file:///app/mlruns --host 0.0.0.0 --port 5000
+    ports:
+      - '5000:5000'
+    volumes:
+      - .:/app
+    profiles: ['dev']

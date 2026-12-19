@@ -1,0 +1,13 @@
+.venv/
+.git/
+.dvc/
+.pytest_cache/
+__pycache__/
+*.pyc
+mlruns/
+data/raw/
+reports/
+tests/
+Dockerfile.dev
+docker-compose.yml
+dvc_store/
