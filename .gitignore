@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Tracking MLflow local (ne pas committer, monté dans le conteneur avec -v)
+mlruns/
+
+# Rapports Evidently générés
+reports/
+
+# Sorties du pipeline DVC (versionnées par dvc.lock + cache DVC)
+# (data/raw/bank_marketing.csv est ignoré via data/raw/.gitignore, créé par `dvc add`)
+/data/processed/
+/models/production_model/
+
+# Remote DVC local (à inclure dans le ZIP, pas dans git)
+/dvc_store/
