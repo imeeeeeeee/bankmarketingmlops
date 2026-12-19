@@ -1,6 +1,7 @@
 # Environnement de dev (DVC + MLflow + tests) — même Python que l'image de l'API
 FROM python:3.11-slim
-RUN apt-get update -qq && apt-get install -y -qq git >/dev/null && rm -rf /var/lib/apt/lists/* \
+# gcc : nécessaire pour compiler psutil sur arm64 (Mac Apple Silicon)
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends git gcc libc6-dev >/dev/null && rm -rf /var/lib/apt/lists/* \
  && git config --global --add safe.directory /app
 COPY requirements.txt requirements-dev.txt /tmp/
 RUN pip install --no-cache-dir -r /tmp/requirements-dev.txt

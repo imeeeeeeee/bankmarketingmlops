@@ -8,7 +8,12 @@ WORKDIR /app
 COPY requirements.txt .
 
 # Installer les dépendances
-RUN pip install --no-cache-dir -r requirements.txt
+# gcc : psutil 5.9.x (dépendance d'evidently) n'a pas de wheel Linux arm64 (Mac Apple Silicon),
+# il faut donc le compiler ; le compilateur est retiré ensuite pour garder l'image légère
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends gcc libc6-dev >/dev/null \
+ && pip install --no-cache-dir -r requirements.txt \
+ && apt-get purge -y -qq gcc libc6-dev >/dev/null && apt-get autoremove -y -qq >/dev/null \
+ && rm -rf /var/lib/apt/lists/*
 
 # Copier le reste du code (+ modèle exporté et données de référence, cf. .dockerignore)
 COPY . .
