@@ -1,0 +1,5 @@
+# Outils de dev : pipeline DVC + tests
+-r requirements.txt
+dvc==3.30.1
+pathspec==0.11.2  # dvc 3.30 ne supporte pas pathspec>=0.12
+pytest==8.0.0
