@@ -1,0 +1,5 @@
+outs:
+- md5: 12106f781b869dfb0a26b7e3814e19ce
+  size: 4288548
+  hash: md5
+  path: bank_marketing.csv
