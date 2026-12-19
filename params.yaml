@@ -1,0 +1,30 @@
+data:
+  openml_name: bank-marketing
+  openml_version: 1
+  test_size: 0.2
+  random_state: 42
+  # "duration" n'est connue qu'APRÈS l'appel -> fuite de cible, on la retire
+  drop_columns: [duration]
+
+mlflow:
+  experiment_name: bank_marketing_classification
+  model_name: BankMarketingModel
+  # Métrique utilisée pour choisir le meilleur modèle (classes déséquilibrées ~12% "yes")
+  selection_metric: roc_auc
+
+models:
+  logistic_regression:
+    C: 1.0
+    max_iter: 1000
+  random_forest:
+    n_estimators: 200
+    max_depth: 12
+    min_samples_leaf: 5
+  gradient_boosting:
+    n_estimators: 200
+    learning_rate: 0.1
+    max_depth: 3
+
+drift:
+  feature: balance
+  shift: 5000
